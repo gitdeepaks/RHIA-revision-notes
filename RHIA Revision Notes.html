@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RHIA Revision Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: last-minute revision card deck — calm, scannable, nothing extra.
+   IDEA: a newspaper's pull-quote desk: every topic leads with the one line you say out loud.
+   PICTURE: the accordion stack itself; each card opens to rule, say-it line, code, follow-ups.
+   COLOUR and TYPE: pale pink ground, ink, teal for "say it", claret for traps; Libre Franklin + JetBrains Mono for code.
+   LAYOUT: modest title, day filter chips, one calm column of collapsible cards. */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#271e1a);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5b524e,#b8aaa3);--teal:light-dark(#0d7680,#3fb7c1);--claret:light-dark(#990f3d,#ff6f97);--line:light-dark(#efc9bf,#3b2e28);--code:light-dark(#fbeee9,#15100d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:900px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chips button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Libre Franklin",sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 12px}
+summary{cursor:pointer;padding:16px 18px;font-weight:800;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary small{font-weight:600;font-size:13px;color:var(--mute);white-space:nowrap}
+details[open] summary{border-bottom:1px solid var(--line)}
+.body{padding:6px 18px 18px}
+h3{font-size:15px;margin:16px 0 6px;color:var(--mute);font-weight:600}
+.say{border-inline-start:4px solid var(--teal);padding:8px 12px;margin:10px 0;background:color-mix(in srgb,var(--teal) 8%,transparent);border-radius:0 8px 8px 0}
+.say b{color:var(--teal);font-size:13px;display:block}
+.trap{border-inline-start:4px solid var(--claret);padding:8px 12px;margin:10px 0;background:color-mix(in srgb,var(--claret) 7%,transparent);border-radius:0 8px 8px 0}
+.trap b{color:var(--claret);font-size:13px;display:block}
+ul{padding-inline-start:20px;margin:6px 0}li{margin:3px 0}
+.codewrap{position:relative;margin:10px 0}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace;margin:0}
+.copy{position:absolute;top:8px;inset-inline-end:8px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px "Libre Franklin",sans-serif;cursor:pointer}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+.qa{margin:8px 0}.qa p{margin:2px 0}.qa .q{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+.note{font-size:14px;color:var(--mute);margin-top:22px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:600px){summary{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>RHIA revision notes</h1>
+  <p class="sub">Front-end Tech Lead · Friday 4 Dec, 3 PM · Read the teal "Say it" lines out loud.</p>
+  <div class="chips" id="chips">
+    <button aria-pressed="true" data-f="all">All</button>
+    <button aria-pressed="false" data-f="js">JavaScript</button>
+    <button aria-pressed="false" data-f="jd">JD topics</button>
+    <button aria-pressed="false" data-f="code">Machine coding</button>
+    <button aria-pressed="false" data-f="hr">Lead &amp; HR</button>
+  </div>
+
+  <div id="cards">
+
+  <details data-t="js">
+    <summary>Event loop <small>Mon</small></summary>
+    <div class="body">
+      <h3>Rules</h3>
+      <ul>
+        <li>Order: <b>sync code → all microtasks → one macrotask → all microtasks → …</b></li>
+        <li>Microtasks: <code>.then</code>, <code>await</code> continuation, <code>queueMicrotask</code>. Macrotasks: <code>setTimeout</code>, <code>setInterval</code>, I/O.</li>
+        <li>An <code>async</code> function runs synchronously <b>until its first <code>await</code></b>; everything after it is a microtask.</li>
+      </ul>
+      <div class="trap"><b>Your two mistakes</b>Putting <code>await</code>-continuation code after timers (it runs before them), and running an async function's first line late (it runs immediately).</div>
+      <h3>Practice set (answers)</h3>
+      <div class="codewrap"><pre>console.log(1); setTimeout(()=>console.log(2)); Promise.resolve().then(()=>console.log(3)); console.log(4);
+// 1 4 3 2
+
+async function foo(){ console.log('1'); await null; console.log('2'); }
+console.log('3'); foo(); console.log('4');
+// 3 1 4 2
+
+setTimeout(()=>console.log('X'));
+Promise.resolve().then(()=>{ console.log('Y'); setTimeout(()=>console.log('Z')); });
+console.log('W');
+// W Y X Z
+
+async function run(){ console.log('P'); await Promise.resolve(); console.log('Q'); setTimeout(()=>console.log('R')); }
+setTimeout(()=>console.log('S')); run(); console.log('T');
+// P T Q S R</pre><button class="copy">Copy</button></div>
+      <div class="say"><b>Say it</b>"Synchronous code runs first. Then the microtask queue drains completely, so promise callbacks and code after await run next. Only then does the event loop take the next timer."</div>
+    </div>
+  </details>
+
+  <details data-t="js">
+    <summary>Closures: var vs let in a loop <small>Mon</small></summary>
+    <div class="body">
+      <div class="codewrap"><pre>for (var i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i), 100); // 3 3 3
+
+// Fix 1: let (new binding per iteration)
+for (let i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(i), 100); // 0 1 2
+
+// Fix 2: IIFE copies the value
+for (var i = 0; i &lt; 3; i++) ((j) =&gt; setTimeout(() =&gt; console.log(j), 100))(i);</pre><button class="copy">Copy</button></div>
+      <div class="say"><b>Say it</b>"var is function-scoped, so all three callbacks close over the same i, which is 3 when they run. let creates a new binding per iteration, so each callback captures its own value."</div>
+    </div>
+  </details>
+
+  <details data-t="js">
+    <summary>Debounce <small>Mon</small></summary>
+    <div class="body">
+      <p>Waits until calls <b>stop</b> for <code>wait</code> ms, then runs once with the latest args. Like a lift door that resets every time someone walks in.</p>
+      <div class="codewrap"><pre>export default function debounce(func, wait = 0) {
+  let timeoutId = null;
+  function debounced(...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() =&gt; {
+      timeoutId = null;
+      func.apply(this, args);   // arrow keeps the caller's this
+    }, wait);
+  }
+  debounced.cancel = () =&gt; { clearTimeout(timeoutId); timeoutId = null; };
+  return debounced;
+}</pre><button class="copy">Copy</button></div>
+      <div class="trap"><b>Trap</b><code>function (this, ...args)</code> is TypeScript-only syntax; in a .js file it's a SyntaxError. Ask "JS or TS?" first.</div>
+      <p><b>Complexity:</b> O(1) time per call, O(1) space.</p>
+      <div class="qa"><p class="q">Why not an arrow for the returned function?</p><p>Arrows have no own <code>this</code>; it would come from where debounce was called (usually undefined), not from the caller's object.</p></div>
+      <div class="qa"><p class="q">How do you add cancel()?</p><p>Attach it to the returned function; it shares the same <code>timeoutId</code> through the closure, so it clears the pending timer.</p></div>
+      <div class="say"><b>Say it</b>"Debounce waits until the calls stop, then runs once. Throttle runs at most once every N milliseconds while the calls keep coming."</div>
+    </div>
+  </details>
+
+  <details data-t="js">
+    <summary>Throttle <small>Tue</small></summary>
+    <div class="body">
+      <p>First call runs immediately; further calls are ignored until <code>wait</code> ms pass. Like a turnstile that locks after each person.</p>
+      <div class="codewrap"><pre>// Timestamp version (yours)
+export default function throttle(func, wait) {
+  let lastCall = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - lastCall &gt;= wait) {
+      lastCall = now;            // set before calling: still throttled if func throws
+      func.apply(this, args);
+    }
+  };
+}
+
+// Flag + timer version
+export function throttle2(func, wait) {
+  let shouldThrottle = false;
+  return function (...args) {
+    if (shouldThrottle) return;
+    shouldThrottle = true;
+    setTimeout(() =&gt; (shouldThrottle = false), wait);
+    func.apply(this, args);
+  };
+}</pre><button class="copy">Copy</button></div>
+      <div class="qa"><p class="q">Timestamp vs timer?</p><p>Timestamp is simpler and leaves no pending timer. Timer version makes a trailing call easier to add.</p></div>
+      <div class="qa"><p class="q">Trailing call?</p><p>Store the latest args and <code>this</code> during the window, run them when the timer ends, and <b>start a new window</b> after that trailing call.</p></div>
+      <div class="qa"><p class="q">Example where throttle beats debounce?</p><p>Scroll position tracking: throttle updates the UI while scrolling; debounce would only update after scrolling stops.</p></div>
+    </div>
+  </details>
+
+  <details data-t="js">
+    <summary>Promise.all and allSettled <small>Tue</small></summary>
+    <div class="body">
+      <div class="codewrap"><pre>export default function promiseAll(iterable) {
+  return new Promise((resolve, reject) =&gt; {
+    const items = Array.from(iterable);          // works for any iterable
+    const results = new Array(items.length);
+    let unresolved = items.length;
+    if (unresolved === 0) { resolve(results); return; }   // [] resolves at once
+
+    items.forEach(async (item, index) =&gt; {
+      try {
+        const value = await item;                // await wraps plain values
+        results[index] = value;                  // keep input order
+        unresolved--;
+        if (unresolved === 0) resolve(results);
+      } catch (error) {
+        reject(error);                           // first rejection wins
+      }
+    });
+  });
+}</pre><button class="copy">Copy</button></div>
+      <div class="trap"><b>Traps</b>Use <code>results[index]</code>, not push. Count with a counter, not <code>results.length</code>. Handle the empty array.</div>
+      <div class="qa"><p class="q">async inside forEach is usually a bug. Why is it fine here?</p><p>We don't need forEach to wait; each callback handles its own promise and a shared counter tracks completion.</p></div>
+      <div class="qa"><p class="q">Promise.allSettled?</p><p>Waits for every promise to settle and returns each status and value or reason. Use it for a dashboard that should show the APIs that succeeded even if some fail.</p></div>
+      <p><b>Complexity:</b> O(n) time, O(n) space.</p>
+    </div>
+  </details>
+
+  <details data-t="jd">
+    <summary>Shared component library (JD #1) <small>Tue</small></summary>
+    <div class="body">
+      <p>Like a LEGO factory: material rules → plain bricks → coloured bricks → finished sets.</p>
+      <table class="stack">
+        <thead><tr><th>Layer</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td>1. Design tokens</td><td>Colours, spacing, radius, type as CSS variables mapped to the Tailwind theme; synced from Figma variables.</td></tr>
+          <tr><td>2. Primitives</td><td>Radix: unstyled, with behaviour, keyboard, ARIA and a DirectionProvider for RTL.</td></tr>
+          <tr><td>3. Components</td><td>shadcn/ui: source copied into your repo; Radix + Tailwind + <code>cva</code> variants + <code>cn()</code>.</td></tr>
+          <tr><td>4. Patterns</td><td>Domain pieces: date-range picker, room card, rate table.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Direction-aware: logical classes (<code>ms-4</code>, <code>ps-2</code>, <code>start-0</code>), never <code>ml-4</code>.</li>
+        <li>Delivery: one package in a monorepo (Turborepo), Changesets for versions, Storybook docs, Chromatic visual tests.</li>
+        <li>Your stories: Napino 40+ component themeable library (~60% less boilerplate); Cognizant shared hooks library adopted by several teams.</li>
+      </ul>
+      <div class="qa"><p class="q">Hotel A wants blue, Hotel B gold?</p><p>Theme values come from the hotel's config as CSS variables, set on the root element on the server, so the first paint is already branded and no component changes.</p></div>
+      <div class="qa"><p class="q">Layers of a Button?</p><p>Tokens define colours and spacing; Radix gives accessible behaviour; shadcn combines it with Tailwind and cva variants; the Button exposes <code>variant</code> and <code>size</code>.</p></div>
+      <div class="say"><b>Say it (drift)</b>"People fork when the library doesn't meet their need, so I give them extension points like className, variants and asChild, a fast contribution path, and use lint rules and CODEOWNERS as the backstop."</div>
+    </div>
+  </details>
+
+  <details data-t="jd">
+    <summary>Accessibility, WCAG 2.2 AA <small>Tue</small></summary>
+    <div class="body">
+      <ul>
+        <li><b>Semantic HTML first:</b> real buttons, a label for every input, landmarks; ARIA only when HTML can't do it.</li>
+        <li><b>Keyboard:</b> everything reachable by Tab, visible focus, focus trap in modals, focus returns to the trigger, arrow keys in tabs and menus.</li>
+        <li><b>Screen readers:</b> alt text; <code>aria-live="polite"</code> / <code>role="status"</code> for async messages.</li>
+        <li><b>Contrast:</b> 4.5:1 for normal text.</li>
+        <li><b>New in 2.2:</b> Focus Not Obscured, Target Size (24×24 px), Dragging alternatives, Accessible Authentication.</li>
+      </ul>
+      <div class="qa"><p class="q">Date-picker modal?</p><p>Dialog with <code>aria-modal</code> and <code>aria-labelledby</code>, focus trap, Escape closes, focus returns to the trigger, arrow keys move between dates, each date cell has a full label like "Friday, 4 December 2026, available".</p></div>
+      <div class="say"><b>Say it (habit)</b>"Accessibility is built in from day one, not a final audit. Fixing it at the end costs far more. I use eslint-plugin-jsx-a11y, axe in Storybook and CI, keyboard testing, and an accessibility item in every PR review."</div>
+    </div>
+  </details>
+
+  <details data-t="code">
+    <summary>Accessible Tabs (machine coding) <small>Tue</small></summary>
+    <div class="body">
+      <ul>
+        <li>Roles: <code>tablist</code>, <code>tab</code>, <code>tabpanel</code>; <code>aria-selected</code>, <code>aria-controls</code>, <code>aria-labelledby</code>.</li>
+        <li>Roving tabindex: active tab 0, others -1; move DOM focus with refs.</li>
+        <li>Keys: Left/Right (swapped in RTL), Home, End, wrap-around, <code>preventDefault</code>.</li>
+        <li><code>useId</code> for unique ids; hooks before any early return.</li>
+      </ul>
+      <div class="codewrap"><pre>function handleKeyDown(event, i) {
+  const rtl = dir === "rtl", n = items.length;
+  let next = i;
+  switch (event.key) {
+    case "ArrowRight": next = rtl ? i - 1 : i + 1; break;
+    case "ArrowLeft":  next = rtl ? i + 1 : i - 1; break;
+    case "Home": next = 0; break;
+    case "End":  next = n - 1; break;
+    default: return;
+  }
+  event.preventDefault();
+  next = (next + n) % n;
+  setActiveValue(items[next].value);
+  tabRefs.current[next]?.focus();
+}</pre><button class="copy">Copy</button></div>
+      <div class="qa"><p class="q">Why not a dir prop?</p><p>In a shared library direction comes from the app (a DirectionProvider or the document's dir); a prop is only an optional override.</p></div>
+      <div class="qa"><p class="q">Automatic vs manual activation?</p><p>Automatic activates on focus; manual moves focus with arrows and activates on Enter/Space. Prefer manual when a panel is expensive, like fetching live room rates.</p></div>
+      <div class="qa"><p class="q">Controlled vs uncontrolled?</p><p>Support both: <code>defaultValue</code> for internal state, <code>value</code> + <code>onValueChange</code> so a parent or the URL (<code>?tab=rooms</code>) can control it.</p></div>
+    </div>
+  </details>
+
+  <details data-t="jd">
+    <summary>RHIA and the role <small>Context</small></summary>
+    <div class="body">
+      <ul>
+        <li>RHIA = Real-time Hotel Intelligence and Analytics. Dubai-based, founded 2025, team of 1–10; engineering office in Gurgaon.</li>
+        <li>Unifies hotel systems (PMS, CRM, booking engines, POS) with agentic AI on top. Apps: <b>Stay</b> (booking engine), <b>Connect</b> (CRM), <b>Loyalty</b>.</li>
+        <li>JD: 1) component library on React/Next/Tailwind/shadcn matched to Figma, RTL and WCAG 2.2 AA; 2) i18n with next-intl, ICU, CLDR, 3-decimal currencies, Arabic RTL by default; 3) Admin screens + Stay booking engine, typed OpenAPI clients from CI; 4) hire and lead Senior Frontend Engineers, review standards incl. AI-authored code.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details data-t="js">
+    <summary>React core: re-renders, keys, hooks <small>Wed</small></summary>
+    <div class="body">
+      <h3>When does a component re-render?</h3>
+      <ul>
+        <li>Its own state changes, its parent re-renders, or a context it reads changes. Props changing is a result of the parent re-rendering.</li>
+      </ul>
+      <h3>Reconciliation and keys</h3>
+      <ul>
+        <li>React diffs the new tree against the old by element <b>type</b> and <b>key</b>. Same type + key → update in place; different → unmount and mount.</li>
+        <li>Index as key breaks when items are reordered, inserted or deleted: state and inputs stick to the wrong row. Use a stable id.</li>
+      </ul>
+      <h3>useEffect</h3>
+      <ul>
+        <li>Runs after paint. Dependencies decide when it re-runs; cleanup runs before the next run and on unmount (timers, subscriptions, AbortController).</li>
+        <li>Don't use effects to derive state from props; compute it during render.</li>
+      </ul>
+      <h3>useMemo / useCallback / React.memo</h3>
+      <ul>
+        <li><code>React.memo</code> skips re-rendering a child if its props are shallow-equal.</li>
+        <li><code>useCallback</code>/<code>useMemo</code> keep the same reference so that memo works, or cache a genuinely expensive calculation.</li>
+        <li>Not by default: they cost memory and comparisons. Measure first with the React Profiler.</li>
+      </ul>
+      <h3>Other must-knows</h3>
+      <ul>
+        <li><b>useRef:</b> mutable value that doesn't trigger re-render: DOM nodes, timer ids, previous value.</li>
+        <li><b>Context re-renders:</b> every consumer re-renders when the value changes. Split contexts, memoize the value, or use a store with selectors (Zustand).</li>
+        <li><b>Custom hooks:</b> reuse stateful logic, not UI. Your Cognizant shared hooks library is the example.</li>
+        <li><b>Controlled vs uncontrolled inputs:</b> value in React state vs value in the DOM (read with a ref).</li>
+        <li><b>Error boundaries:</b> catch render errors in a subtree and show a fallback. <b>lazy + Suspense:</b> load code only when needed.</li>
+      </ul>
+      <div class="say"><b>Say it</b>"I memoize only when the Profiler shows a real cost, usually a heavy child or a large list. Otherwise the comparison overhead isn't worth it."</div>
+    </div>
+  </details>
+
+  <details data-t="jd">
+    <summary>Internationalisation with next-intl (JD #2) <small>Wed</small></summary>
+    <div class="body">
+      <p>Like a hotel with front desks for every language: same building, the sign and the receipt change per guest.</p>
+      <h3>Setup</h3>
+      <ul>
+        <li><b>Locale routing:</b> <code>app/[locale]/…</code> segments; middleware detects the locale (URL, cookie, Accept-Language) and redirects.</li>
+        <li><b>Messages:</b> one JSON file per locale (<code>en.json</code>, <code>ar.json</code>). Server Components use <code>getTranslations</code>; Client Components use <code>useTranslations</code>.</li>
+        <li><b>No hardcoded strings:</b> every user-facing text is a key. Lint for raw strings in JSX.</li>
+      </ul>
+      <h3>ICU message format</h3>
+      <div class="codewrap"><pre>"nights": "{count, plural, =0 {No nights} one {# night} other {# nights}}"
+"greeting": "Welcome, {name}!"
+"room": "{type, select, suite {Suite} deluxe {Deluxe room} other {Room}}"</pre><button class="copy">Copy</button></div>
+      <p>Arabic has six plural forms (zero, one, two, few, many, other). ICU handles them; string concatenation can't.</p>
+      <h3>CLDR formatting with Intl</h3>
+      <div class="codewrap"><pre>new Intl.NumberFormat('ar-KW', { style: 'currency', currency: 'KWD' }).format(12.5);
+// KWD uses 3 decimals: 12.500
+new Intl.DateTimeFormat('ar-AE', { dateStyle: 'full' }).format(date);
+new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(-1, 'day'); // "yesterday"</pre><button class="copy">Copy</button></div>
+      <ul>
+        <li><b>3-decimal currencies:</b> KWD, BHD, OMR, JOD. Store money as integer minor units (fils) with the currency code, never as floats; let Intl format it.</li>
+        <li>Never hand-format dates, numbers or currencies.</li>
+      </ul>
+      <h3>Translation management</h3>
+      <ul>
+        <li>Developers add keys in English; a TMS (Lokalise, Crowdin, Phrase) holds translations; CI pulls them and fails on missing keys.</li>
+      </ul>
+      <div class="say"><b>Say it</b>"Every string is a key from day one, plurals go through ICU, and every date, number and price goes through Intl, so adding Arabic is a translation task, not a refactor."</div>
+    </div>
+  </details>
+
+  <details data-t="jd">
+    <summary>Right-to-left as a default (JD #2) <small>Wed</small></summary>
+    <div class="body">
+      <ul>
+        <li><b>Set direction on the server:</b> <code>&lt;html lang="ar" dir="rtl"&gt;</code> from the locale in the root layout, so the first paint is correct.</li>
+        <li><b>Logical CSS everywhere:</b> <code>margin-inline-start</code>, <code>padding-inline-end</code>, <code>inset-inline-start</code>, <code>text-align: start</code>. Tailwind: <code>ms-</code>, <code>me-</code>, <code>ps-</code>, <code>pe-</code>, <code>start-</code>, <code>end-</code>, <code>text-start</code>. Use the <code>rtl:</code> variant only for the rare exception.</li>
+        <li><b>Mirror:</b> layout, arrows, chevrons, "back/next" icons, progress direction, sliders.</li>
+        <li><b>Don't mirror:</b> logos, media play buttons, clocks, numbers, phone numbers, code, brand images.</li>
+        <li><b>Mixed text:</b> Arabic with English names or numbers; wrap user content in <code>&lt;bdi&gt;</code>.</li>
+        <li><b>Components:</b> Radix <code>DirectionProvider</code>; keyboard arrows swap in RTL (as in your Tabs).</li>
+        <li><b>Enforce:</b> lint rule banning <code>ml-</code>/<code>mr-</code>/<code>left-</code>/<code>right-</code>; Storybook toggle for RTL; visual tests in both directions.</li>
+      </ul>
+      <div class="trap"><b>Honest answer if asked "Have you shipped RTL?"</b>Say exactly what you've done. If not in production: "Not in production yet, but here is how I'd make it the default from the first commit…" then the list above. Never claim it.</div>
+      <div class="say"><b>Say it</b>"RTL is a default when direction comes from the locale on the server, every spacing class is logical, and a lint rule blocks left and right. Then Arabic is just another locale."</div>
+    </div>
+  </details>
+
+  <details data-t="jd">
+    <summary>Next.js for the Stay booking engine (JD #3) <small>Wed</small></summary>
+    <div class="body">
+      <table>
+        <thead><tr><th>Page</th><th>Rendering</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Hotel info, photos, policies</td><td>Static / ISR (revalidate)</td><td>SEO and speed; changes rarely</td></tr>
+          <tr><td>Availability and prices</td><td>Dynamic, no-store</td><td>Must be live; never cached stale</td></tr>
+          <tr><td>Checkout</td><td>Dynamic + Client Components</td><td>Forms, state, payment</td></tr>
+          <tr><td>Admin screens</td><td>Dynamic, behind auth</td><td>No SEO; data per user</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><b>Server Components by default;</b> <code>'use client'</code> only for state, effects and event handlers. Less JS shipped.</li>
+        <li><b>Streaming:</b> wrap slow parts (live rates) in <code>&lt;Suspense&gt;</code> so the page shell shows immediately.</li>
+        <li><b>Hydration:</b> React attaches event handlers to server HTML; mismatches come from dates, random values, or locale differences.</li>
+        <li><b>Checkout correctness:</b> idempotency key on submit (no double booking on double click), server recalculates the price (never trust the client), clear error and retry states.</li>
+      </ul>
+      <h3>Performance: Core Web Vitals</h3>
+      <ul>
+        <li><b>LCP</b> (largest paint, aim under 2.5 s): optimise the hero image (<code>next/image</code>, priority, sizes), server-render above the fold.</li>
+        <li><b>INP</b> (responsiveness, under 200 ms): less client JS, split heavy work, avoid long tasks on click.</li>
+        <li><b>CLS</b> (layout shift, under 0.1): reserve image and ad space, <code>font-display: swap</code> with size-matched fallbacks.</li>
+        <li>Also: route-level code splitting, dynamic import for heavy widgets (maps, calendars), prefetch the checkout route, virtualise long lists, analyse the bundle.</li>
+      </ul>
+      <div class="say"><b>Say it</b>"Hotel content is static or ISR for SEO, availability and prices are always dynamic, and slow parts stream behind Suspense, so the page is fast without ever showing a stale price."</div>
+    </div>
+  </details>
+
+  <details data-t="jd">
+    <summary>Typed OpenAPI clients from CI (JD #3) <small>Wed</small></summary>
+    <div class="body">
+      <ul>
+        <li>Backend publishes an OpenAPI spec → CI runs a generator (<code>openapi-typescript</code> + <code>openapi-fetch</code>, or <code>orval</code> with React Query hooks) → the UI imports only the generated client.</li>
+        <li>A breaking API change now fails the frontend type-check in CI instead of breaking production.</li>
+        <li>Pair with runtime validation (Zod) at the edges if the backend can't be fully trusted.</li>
+        <li>Same idea you already used: tRPC in NewForm and Hono typed RPC in NewCode give end-to-end types, so a schema change shows up as a compile error.</li>
+      </ul>
+      <div class="say"><b>Say it</b>"The UI can't drift from the API because the client is generated from the spec in CI. If the backend changes a field, our build fails before users see it. I've done the same with tRPC and Hono RPC."</div>
+    </div>
+  </details>
+
+  <details data-t="jd">
+    <summary>State, security, testing <small>Wed</small></summary>
+    <div class="body">
+      <h3>State management choice</h3>
+      <ul>
+        <li><b>Server state</b> (bookings, rates): TanStack Query or Server Components: caching, refetching, invalidation.</li>
+        <li><b>Client state</b> (UI, filters, wizard steps): local state first, then Zustand or context. Redux only for large shared client state.</li>
+        <li><b>URL state:</b> search filters and dates in the URL so they can be shared and survive refresh.</li>
+      </ul>
+      <h3>Security</h3>
+      <ul>
+        <li><b>XSS:</b> React escapes by default; never <code>dangerouslySetInnerHTML</code> with user content without sanitising (DOMPurify). Add a CSP.</li>
+        <li><b>CSRF:</b> SameSite cookies, CSRF tokens for cookie-based auth.</li>
+        <li><b>Tokens:</b> httpOnly secure cookies, not localStorage.</li>
+        <li><b>CORS:</b> browser preflight; server decides allowed origins.</li>
+      </ul>
+      <h3>Testing strategy</h3>
+      <ul>
+        <li><b>Unit:</b> Vitest/Jest for utilities and hooks.</li>
+        <li><b>Component:</b> React Testing Library + jest-axe; test behaviour, not implementation.</li>
+        <li><b>Visual:</b> Storybook + Chromatic for the library, in LTR and RTL.</li>
+        <li><b>E2E:</b> Playwright for the booking flow: search → select → checkout.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details data-t="hr">
+    <summary>Lead and hire (JD #4) <small>Thu</small></summary>
+    <div class="body">
+      <h3>Reviewing AI-authored UI code</h3>
+      <ul>
+        <li>Same bar as human code: tests pass, accessibility checked, RTL checked, no unexplained changes.</li>
+        <li>The author must be able to explain every line; small PRs; AI output is a draft, not a decision.</li>
+        <li>Watch for: invented APIs, duplicated components instead of using the library, missing edge cases, hardcoded strings.</li>
+        <li>You use Claude Code and Cursor daily and review their output critically: say this.</li>
+      </ul>
+      <h3>Review and quality standards</h3>
+      <ul>
+        <li>PR template: what and why, screenshots in LTR and RTL, a11y checked, tests added.</li>
+        <li>CI gates: types, lint (a11y, logical CSS, no raw strings), tests, bundle size.</li>
+      </ul>
+      <h3>Hiring Senior Frontend Engineers</h3>
+      <ul>
+        <li>Practical round: build or extend a real component with a11y and RTL.</li>
+        <li>Code-review round: give them a flawed PR and see what they catch.</li>
+        <li>Design round: a component library or booking flow discussion.</li>
+        <li>Look for ownership and clear communication, not trivia.</li>
+      </ul>
+      <div class="say"><b>Say it</b>"AI-written code gets the same review as anyone's. The author owns it and must explain it, and our CI checks accessibility, RTL and tests before a human even looks."</div>
+    </div>
+  </details>
+
+  <details data-t="hr">
+    <summary>Tech Lead stories (STAR) <small>Thu</small></summary>
+    <div class="body">
+      <p>Each story: <b>Situation</b> (1 line) → <b>Task</b> (1 line) → <b>Action</b> (3–4 lines, "I") → <b>Result</b> (1 line, a number if you have one). About 2 minutes. Fill in your real details; don't invent numbers.</p>
+      <div class="qa"><p class="q">1. Mentoring</p><p>React SME at Cognizant: ran knowledge-sharing sessions and reviews that upskilled 10+ engineers. Add one specific engineer or topic you remember.</p></div>
+      <div class="qa"><p class="q">2. Architecture decision</p><p>Shared custom hooks library adopted by several teams, and schema-driven dynamic forms for enterprise workflows. Say what problem it solved and what you considered instead.</p></div>
+      <div class="qa"><p class="q">3. Component library</p><p>Napino: 40+ reusable components on a themeable CSS-in-JS architecture, cutting UI boilerplate by about 60%. Say how teams adopted it.</p></div>
+      <div class="qa"><p class="q">4. Code review standards</p><p>What you enforced across teams as SME and why. One example of a review comment that prevented a bug.</p></div>
+      <div class="qa"><p class="q">5. Disagreement</p><p>A real disagreement with a teammate or manager: how you listened, used data or a prototype, and what was decided.</p></div>
+      <div class="qa"><p class="q">6. Production bug you owned</p><p>A real one (Cognizant or your products): how you found the root cause and what you changed so it couldn't happen again.</p></div>
+    </div>
+  </details>
+
+  <details data-t="hr">
+    <summary>HR answers <small>Thu</small></summary>
+    <div class="body">
+      <h3>Tell me about yourself (about 2 minutes)</h3>
+      <div class="say"><b>Say it</b>"I'm a front-end engineer with over seven years of experience, mostly in React and TypeScript. At Cognizant I was a Tech Lead and the React subject-matter expert for the account: I owned frontend architecture decisions, reviewed code across teams, built a shared hooks library several teams adopted, and upskilled more than ten engineers. Before that, at Napino, I built a themeable library of 40-plus reusable components. Over the last year I've built and shipped three production products end to end on Next.js, including AI features, and contributed a fix to the Vercel AI SDK. What excites me about RHIA is building the component library and the booking engine from the start, and building the team that owns them."</div>
+      <h3>The gap since Aug 2025</h3>
+      <div class="say"><b>Say it</b>"I left Cognizant deliberately. I felt I was spending more time on process than on building, so I took time to deepen my fundamentals and build real products. I shipped NewCode, AIChatWave and NewForm end to end and contributed to open source. Now I want to bring that back into a team and lead again."</div>
+      <h3>Why RHIA, why onsite in Gurugram</h3>
+      <div class="say"><b>Say it</b>"It's a greenfield front end: a shared component library, a booking engine and admin screens, with accessibility and RTL as defaults, plus the chance to hire and lead the team. That's exactly the work I want, and being in the office matters when you're building a team from scratch."</div>
+      <h3>Salary and notice</h3>
+      <ul><li>Expectation: 30 LPA. Notice: immediate joiner.</li></ul>
+      <h3>Questions to ask them</h3>
+      <ul>
+        <li>"What's in Stage 1 versus Stage 2, and what does the first 90 days look like for this role?"</li>
+        <li>"Is the Figma design system already in place, and who owns it?"</li>
+        <li>"Which locales and markets are you launching first?"</li>
+      </ul>
+    </div>
+  </details>
+
+  <details data-t="hr">
+    <summary>Interview day checklist <small>Fri</small></summary>
+    <div class="body">
+      <ul>
+        <li>Morning: read only the teal "Say it" lines and the red traps. No new topics.</li>
+        <li>Warm-up: write debounce from memory, out loud, in 5 minutes.</li>
+        <li>2:30 PM: join test on Teams: camera, mic, screen share, editor open, resume open, water, quiet room.</li>
+        <li>In every coding question: clarify → approach → complexity before you type.</li>
+        <li>If stuck: think aloud, state what you know, ask a clarifying question. Silence hurts more than a wrong turn.</li>
+      </ul>
+    </div>
+  </details>
+
+  </div>
+  <p class="note">Covers all four days. Mon–Tue cards hold your own practice answers; Wed–Thu cards are the material we will practise next.</p>
+</div>
+<script>
+{
+const chips=document.getElementById("chips"),cards=[...document.querySelectorAll("#cards details")];
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  chips.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  const f=b.dataset.f;cards.forEach(c=>{c.hidden=!(f==="all"||c.dataset.t===f)})});
+document.addEventListener("click",async e=>{const b=e.target.closest(".copy");if(!b)return;
+  const t=b.previousElementSibling.textContent;try{await navigator.clipboard.writeText(t);b.textContent="Copied";}catch(_){b.textContent="Select & copy";}
+  setTimeout(()=>b.textContent="Copy",1500)});
+}
+</script>
+</body>
+</html>
